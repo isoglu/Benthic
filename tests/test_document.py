@@ -180,9 +180,16 @@ class Route(unittest.TestCase):
         self.patch = mock.patch.object(verify, "verify_ref", side_effect=fake)
         self.patch.start()
         self.client = ui_client(appmod.app)
+        import threading
+        self._threads = set(threading.enumerate())
 
     def tearDown(self):
         import os
+        import threading
+        # Ein Auftrag meldet "done", bevor er Projekt und Verlauf schreibt: erst den Thread enden lassen,
+        # sonst räumt cleanup() das Datenverzeichnis, während history.append noch hineinschreibt.
+        for t in set(threading.enumerate()) - self._threads:
+            t.join(timeout=10)
         self.patch.stop()
         if self._old is None:
             os.environ.pop("BENTHIC_DATA_DIR", None)

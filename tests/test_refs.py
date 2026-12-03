@@ -147,6 +147,36 @@ These should give you a solid start."""
         out = refs.parse("10.1038/s41586-020-2649-2; 10.1126/science.1065467\nhttps://doi.org/10.1038/s41586-020-2649-2")
         self.assertEqual([r["doi"] for r in out], ["10.1038/s41586-020-2649-2", "10.1126/science.1065467"])
 
+    def test_reused_doi_with_another_title_is_kept(self):
+        """Chat-Antworten vergeben eine DOI mehrfach: die zweite Angabe muss geprüft werden, nicht verschwinden."""
+        out = refs.parse(
+            "1. LeCun, Y., Bengio, Y., & Hinton, G. (2015). Deep learning. Nature, 521, 436-444. "
+            "https://doi.org/10.1038/nature14539\n"
+            "2. Vaswani, A., Shazeer, N., et al. (2017). Attention is all you need. Advances in Neural Information "
+            "Processing Systems, 30. https://doi.org/10.1038/nature14539")
+        self.assertEqual([(r["doi"], r["title"]) for r in out], [("10.1038/nature14539", "Deep learning"),
+                                                                 ("10.1038/nature14539", "Attention is all you need")])
+        self.assertEqual(out[1]["authors"], ["Vaswani", "Shazeer"])
+
+    def test_same_doi_and_title_is_a_duplicate(self):
+        out = refs.parse("LeCun, Y. (2015). Deep learning. Nature. https://doi.org/10.1038/nature14539\n"
+                         "LeCun, Y. (2015). Deep Learning: A review. Nature. doi:10.1038/NATURE14539\n"
+                         "https://doi.org/10.1038/nature14539")
+        self.assertEqual([r["title"] for r in out], ["Deep learning"])
+
+    def test_bare_doi_gives_way_to_the_titled_reference(self):
+        out = refs.parse("10.1038/nature14539\n"
+                         "Vaswani, A. (2017). Attention is all you need. NeurIPS. https://doi.org/10.1038/nature14539")
+        self.assertEqual([(r["doi"], r["title"]) for r in out], [("10.1038/nature14539", "Attention is all you need")])
+
+    def test_titles_agree(self):
+        self.assertTrue(refs.titles_agree("Array programming with NumPy", "Array Programming with NumPy."))
+        self.assertTrue(refs.titles_agree("Deep learning", "Deep learning: a review"))
+        for dash in ("-", "\u2013", "\u2014"):
+            self.assertEqual(refs.main_title(f"Deep learning {dash} a review"), "deep learning")
+        self.assertFalse(refs.titles_agree("Deep learning", "Attention is all you need"))
+        self.assertFalse(refs.titles_agree("Coral reef resilience", "Coral reef resilience under microplastic stress"))
+
     def test_ignores_prose(self):
         self.assertEqual(refs.parse("These should give you a solid start.\nThanks!"), [])
 

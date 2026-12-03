@@ -6,6 +6,22 @@ gesetzten Stichworte der neuesten Version erscheinen in der App als
 Update-Hinweis; die Website zeigt diese Datei als Versionsgeschichte. Die
 englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
+## 1.2.4
+
+Jede Angabe, die eine DOI mehrfach nutzt, wird geprüft, und keine erfundene Arbeit wird zu einer echten „korrigiert“.
+
+- **Zwei Arbeiten, eine DOI.** KI-Chats geben zwei verschiedenen Arbeiten
+  manchmal dieselbe DOI. Benthic behielt nur die erste, die zweite, oft
+  erfundene, wurde nie geprüft. Jetzt werden beide geprüft, wenn die Titel
+  klar verschieden sind, und eine Angabe mit Titel geht derselben DOI ohne
+  Titel vor.
+- **Keine falschen Korrekturen.** Eine DOI, die zu einer anderen Arbeit
+  gehört, wurde manchmal zu einem Suchtreffer „korrigiert“, dessen kurzer
+  Titel den angegebenen nur einleitete oder dessen Autor:innen oder Jahr
+  nicht passten. So sah eine erfundene Angabe echt aus. Solche Angaben
+  erhalten jetzt „Passt nicht“; ein weggelassener Untertitel gilt weiter
+  als derselbe Titel.
+
 ## 1.2.3
 
 Gescannte PDFs mit Unlimited-OCR lesen, Open-Access-PDFs von Verlagsseiten laden und klare Antworten bei geschlossenen Arbeiten.

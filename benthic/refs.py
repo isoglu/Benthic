@@ -229,16 +229,36 @@ def doi_fields(doi: str) -> Dict[str, str]:
     return {k: v for k, v in zip(("volume", "issue", "first_page"), m.groups()) if v}
 
 
-def title_similarity(a: Optional[str], b: Optional[str]) -> float:
+# Untertitel beginnt nach ":", "?", "!", ". " oder einem Gedankenstrich mit Leerzeichen.
+_SUBTITLE = re.compile(r"\s*[:?!]\s+|\s+[-\u2013\u2014]\s+|\.\s+")
+
+
+def main_title(title: str) -> str:
+    """Haupttitel ohne Untertitel, normalisiert: "Titel: Untertitel" → "titel"."""
+    return normalize_title(_SUBTITLE.split(title or "", maxsplit=1)[0])
+
+
+def title_similarity(a: Optional[str], b: Optional[str], line: bool = True) -> float:
+    """Ähnlichkeit zweier Titel (0 bis 1). ``line``: einer der beiden darf eine ganze Zitatzeile oder ein Seitentitel
+    sein, in dem der andere steckt. Ohne ``line`` zählt nur ein weggelassener Untertitel: ein kurzer Titel, mit dem
+    ein längerer Haupttitel bloß beginnt („Coral Reef Resilience“), ist ein anderes Werk."""
     na, nb = normalize_title(a or ""), normalize_title(b or "")
     if not na or not nb:
         return 0.0
     ratio = difflib.SequenceMatcher(None, na, nb).ratio()
-    short, long_ = sorted((na, nb), key=len)
-    # Untertitel oder ganze Zitatzeile: der kürzere Titel steckt im längeren.
-    if len(short) >= 20 and short in long_:
+    (short, _), (long_, long_raw) = sorted(((na, a or ""), (nb, b or "")), key=lambda t: len(t[0]))
+    if len(short) >= 20 and ((line and short in long_) or short == main_title(long_raw)):
         ratio = max(ratio, 0.95)
     return ratio
+
+
+def titles_agree(a: str, b: str) -> bool:
+    """Meinen zwei behauptete Titel dasselbe Werk? Gleich bis auf Tippfehler oder nur ohne Untertitel."""
+    na, nb = normalize_title(a), normalize_title(b)
+    if na == nb or difflib.SequenceMatcher(None, na, nb).ratio() >= 0.85:  # wie verify.TITLE_OK
+        return True
+    short, long_ = sorted((a, b), key=lambda t: len(normalize_title(t)))
+    return bool(normalize_title(short)) and normalize_title(short) == main_title(long_)
 
 
 def _strip_latex(s: str) -> str:
@@ -685,8 +705,13 @@ def parse(text: str) -> List[Ref]:
             r["doi"] = arxiv_doi(str(r["arxiv"]))
         k = _key(r)
         # Dieselbe DOI mit anderem Jahr, Band oder anderen Seiten bleibt stehen: der Widerspruch ist ein Befund.
+        # Ebenso mit einem klar anderen Titel: LLMs vergeben eine DOI mehrfach, die zweite Angabe wird eigens geprüft.
         if k in seen and not any(r.get(f) and seen[k].get(f) and str(r[f]) != str(seen[k][f])
-                                 for f in ("year", "volume", "pages")):
+                                 for f in ("year", "volume", "pages")) \
+                and not (r.get("title") and seen[k].get("title") and not titles_agree(str(r["title"]), str(seen[k]["title"]))):
+            if r.get("title") and not seen[k].get("title"):  # geprüft wird die Angabe, die einen Titel behauptet
+                r["label"] = label(r)
+                out[next(i for i, x in enumerate(out) if x is seen[k])] = seen[k] = r
             continue
         seen.setdefault(k, r)
         r["label"] = label(r)

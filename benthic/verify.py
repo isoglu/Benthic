@@ -330,7 +330,8 @@ def compare(claimed: Dict, actual: Dict) -> Tuple[int, List[str], float]:
     sim = 1.0
     claim_title = claimed.get("title") or claimed.get("query")
     if claim_title:
-        sim = title_similarity(str(claim_title), actual.get("title"))
+        # Nur eine Suchzeile ohne eigenen Titel darf im gefundenen Titel bloß stecken.
+        sim = title_similarity(str(claim_title), actual.get("title"), line=not claimed.get("title"))
         weights += 70
         got += 70 * sim
         if claimed.get("title") and sim < TITLE_OK:
@@ -420,7 +421,7 @@ def field_diffs(claimed: Dict, actual: Optional[Dict], values: bool = True) -> D
     out: Dict[str, Dict] = {}
     ct, at = str(claimed.get("title") or "").strip(), str(actual.get("title") or "").strip()
     if ct and at:
-        sim = title_similarity(ct, at)
+        sim = title_similarity(ct, at, line=False)
         out["title"] = {
             "claimed": ct,
             "found": at,
@@ -1117,8 +1118,10 @@ def verify_ref(ref: Dict, email: str = "", on_event: Optional[Callable[[Dict], N
             if claimed.get("title") and sim < TITLE_OTHER:
                 emit("search")
                 best, bscore, bsim = search(claimed, email)
+                # Ein Treffer mit ähnlichem Titel reicht nicht: Jahr und Autor:innen dürfen ihm nicht widersprechen,
+                # sonst sähe eine erfundene Angabe nach der Korrektur echt aus.
                 if (best and bsim >= TITLE_FOUND and best.get("doi") and best["doi"].lower() != str(doi).lower()
-                        and not best.get("ambiguous")):
+                        and not best.get("ambiguous") and not {"year", "authors"} & set(compare(claimed, best)[1])):
                     result["pattern"] = "wrong_doi"
                     return finish("corrected",
                                   note_part("Die angegebene DOI gehört zu „{title}“. Das genannte Werk hat die DOI {doi}.",

@@ -5,6 +5,21 @@ All notable changes to Benthic, newest first. Version numbers follow
 version become the update notice inside the app; the website shows this file as
 its version history. The German twin is [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 1.2.4
+
+Every reference that reuses a DOI is checked, and no invented paper is "corrected" into a real one.
+
+- **Two papers, one DOI.** AI chat answers sometimes give two different
+  papers the same DOI. Benthic kept only the first, so the second, often
+  invented, was never checked. Now both are checked when their titles
+  clearly differ, and a reference with a title wins over the same DOI
+  pasted on its own.
+- **No false corrections.** A DOI that belongs to another paper was
+  sometimes "corrected" to a search hit whose short title only began the
+  claimed one, or whose authors or year disagreed. That made an invented
+  reference look real. Such references now get "mismatch"; a dropped
+  subtitle still counts as the same title.
+
 ## 1.2.3
 
 Read scanned PDFs with Unlimited-OCR, fetch open-access PDFs from publisher pages, and see clear answers for closed-access papers.

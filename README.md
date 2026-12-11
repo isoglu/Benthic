@@ -1,11 +1,6 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="macos/design/Lockup-dark.svg">
-    <img src="macos/design/Lockup.svg" width="420" alt="Benthic: check references, fetch papers">
-  </picture>
-</p>
+<p align="center"><img src="docs/hero.png" alt="Benthic: checks every reference, before you cite it. Free and open source, macOS 13 or later." width="100%"></p>
 
-<p align="center"><strong>Check every reference. Fetch the real ones.</strong></p>
+# Benthic
 
 <p align="center">Developed by <a href="https://isoglu.com">Sinan Isoglu</a> · AGPL-3.0</p>
 
@@ -18,15 +13,36 @@ Benthic check every source, and download the real ones from open-access sources.
 runs as a native macOS app, as a local web interface and as a tool for Claude
 and other AI clients (MCP).
 
-For every DOI, Benthic first checks your own library, then eight open-access
-sources. If no open-access copy exists, it offers your university library's
-proxy link instead.
+<p align="center"><img src="docs/check.png" alt="Six references from a chat answer, each with Benthic's verdict: two verified, one with its DOI corrected, one not found, one retracted and one whose DOI belongs to a different article" width="100%"></p>
+
+**[Download Benthic](https://benthic.isoglu.com/download/)** · free and open source · macOS 13 or later, Apple Silicon and Intel · also on [GitHub Releases](https://github.com/isoglu/benthic/releases/latest)
 
 The interface is in English or German: the first launch asks, and Settings
 switches it at any time. Everything runs locally on your Mac; Benthic only
 talks to the scholarly services listed below.
 
-![Overview: from LLM suggestion to library](docs/screenshots/overview.png)
+## How it works
+
+<p align="center"><img src="docs/how-it-works.png" alt="Each source dives only as deep as it has to: your library first, then eight open-access sources in a fixed order, and with no free copy your library's proxy link. An invented reference is never fetched. Below, three steps: paste, check, fetch." width="100%"></p>
+
+1. **Paste** a reading list or drop a whole thesis. Benthic finds every
+   reference and identifier (DOI, arXiv, PMID) in it.
+2. **Check.** Each reference is looked up in Crossref, OpenAlex and other
+   registries, and gets one of seven verdicts (table below).
+3. **Fetch.** For every real paper, Benthic first checks your own library,
+   then eight open-access sources. If no open-access copy exists, it offers
+   your university library's proxy link instead. During a run you can watch
+   each source sink as deep as it has to (the live dive).
+
+| Verdict | In German | Meaning |
+|---|---|---|
+| Verified | Bestätigt | The source exists and matches the citation |
+| DOI corrected | DOI korrigiert | The source exists; the given DOI was wrong or missing |
+| Deviates | Weicht ab | The source exists, but year, title or authors differ |
+| Uncertain | Unsicher | A similar match; please check yourself |
+| Mismatch | Passt nicht | The DOI belongs to a different work |
+| Not found | Nicht auffindbar | No matching work found, probably invented |
+| Retracted | Zurückgezogen | The paper was retracted |
 
 ## Features
 
@@ -164,7 +180,7 @@ talks to the scholarly services listed below.
   walks you through a paper in nine steps, from topic to submission, with a
   checklist per project. Its right-click menu hides it; it comes back under
   Window or in the settings.
-- **MCP server.** Twenty-four tools for AI assistants: Claude Desktop, ChatGPT with
+- **MCP server.** Twenty-six tools for AI assistants: Claude Desktop, ChatGPT with
   Codex, Antigravity, Claude Code, Codex CLI, Gemini CLI, Grok Build, Cursor,
   LM Studio and VS Code. Most connect in one click from the settings, or with one
   command from the assistant itself. Runs an assistant starts appear live in the app.
@@ -172,6 +188,8 @@ talks to the scholarly services listed below.
   Intel (macOS 13 or later), with the Python backend bundled: no Python needed
   on the target Mac. Command palette (`⌘K`), dark mode, notifications, export
   to CSV and XLSX, history of the last 50 runs, updates in one click.
+
+![Overview: from LLM suggestion to library](docs/screenshots/overview.png)
 
 ![Reference check report](docs/screenshots/verify.png)
 
@@ -185,20 +203,11 @@ talks to the scholarly services listed below.
 
 ![Batch check of a folder of submissions](docs/screenshots/batch.png)
 
-| Verdict | In German | Meaning |
-|---|---|---|
-| Verified | Bestätigt | The source exists and matches the citation |
-| DOI corrected | DOI korrigiert | The source exists; the given DOI was wrong or missing |
-| Deviates | Weicht ab | The source exists, but year, title or authors differ |
-| Uncertain | Unsicher | A similar match; please check yourself |
-| Mismatch | Passt nicht | The DOI belongs to a different work |
-| Not found | Nicht auffindbar | No matching work found, probably invented |
-| Retracted | Zurückgezogen | The paper was retracted |
-
 ## Install
 
 Download the latest Benthic for macOS from the
-[download page](https://benthic.isoglu.com/download/): one disk image
+[download page](https://benthic.isoglu.com/download/) or from
+[GitHub Releases](https://github.com/isoglu/benthic/releases/latest): one disk image
 for Apple Silicon and Intel, macOS 13 or later. Open it and drag Benthic into
 Applications. Versions for Windows and Linux are planned.
 
@@ -452,6 +461,7 @@ skills/, .claude-plugin/,   plugins for Claude Code, Codex, VS Code and Gemini C
 .codex-plugin/, .agents/
 macos/                  Swift shell, build, DMG, signing and design assets
 tests/                  unit tests (offline)
+docs/visuals.swift      draws the README images in docs/ (swift docs/visuals.swift)
 scripts/                trace check and notices generator
 ```
 

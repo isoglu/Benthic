@@ -1,21 +1,41 @@
 <p align="center"><img src="docs/hero.png" alt="Benthic: checks every reference, before you cite it. Free and open source, macOS 13 or later." width="100%"></p>
 
-# Benthic
+<p align="center"><strong>Checks reference lists from AI chats for invented, wrong and retracted sources, and fetches the real papers.</strong></p>
 
-<p align="center">Developed by <a href="https://isoglu.com">Sinan Isoglu</a> · AGPL-3.0</p>
+<p align="center">
+Language models cite dozens of sources in seconds. Some are invented, some were retracted, and nearly all still have to be found.<br>
+Paste the list, and Benthic checks every source and downloads the real ones from open access.
+</p>
 
-<p align="center"><a href="https://benthic.isoglu.com/">Product page</a> · <a href="https://benthic.isoglu.com/download/">Download</a> · <a href="https://benthic.isoglu.com/roadmap/">Roadmap and ideas</a> · <a href="https://benthic.isoglu.com/blog/">Blog</a> · <a href="CHANGELOG.md">Changelog</a></p>
+<p align="center">
+  <a href="https://github.com/isoglu/benthic/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/isoglu/benthic?label=release&color=0f6cd8"></a>
+  <a href="https://github.com/isoglu/benthic/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/isoglu/benthic?style=flat&logo=github&label=stars&color=0f6cd8"></a>
+  <a href="https://github.com/isoglu/benthic/actions/workflows/tests.yml"><img alt="Tests" src="https://github.com/isoglu/benthic/actions/workflows/tests.yml/badge.svg?branch=main"></a>
+  <a href="LICENSE"><img alt="License: AGPL-3.0" src="https://img.shields.io/badge/license-AGPL--3.0-0f6cd8"></a>
+  <img alt="macOS 13 or later" src="https://img.shields.io/badge/macOS-13%2B-0f6cd8?logo=apple&logoColor=white">
+  <img alt="Python 3.12" src="https://img.shields.io/badge/python-3.12-0f6cd8?logo=python&logoColor=white">
+  <a href="#connect-your-ai-assistant-mcp"><img alt="MCP server with 26 tools" src="https://img.shields.io/badge/MCP-26%20tools-0f6cd8?logo=modelcontextprotocol&logoColor=white"></a>
+  <img alt="Works with Zotero 7 and 8" src="https://img.shields.io/badge/Zotero-7%20%7C%208-0f6cd8?logo=zotero&logoColor=white">
+  <a href="https://isoglu.com"><img alt="By Sinan Isoglu" src="https://img.shields.io/badge/by-Sinan%20Isoglu-8aa0ad"></a>
+</p>
 
-Language models cite dozens of sources in seconds, but some are invented, some
-were retracted, and nearly all still have to be found. Benthic sits in between:
-paste a reading list (an LLM answer, BibTeX, RIS, Markdown or plain DOIs), let
-Benthic check every source, and download the real ones from open-access sources. It
+<p align="center">
+  <a href="https://benthic.isoglu.com/download/"><img alt="Download for Mac" src="https://img.shields.io/badge/Download%20for%20Mac-0a84ff?style=for-the-badge&logo=apple&logoColor=white"></a>
+</p>
+
+<p align="center"><a href="https://benthic.isoglu.com/">Product page</a> · <a href="#how-it-works">How it works</a> · <a href="#features">Features</a> · <a href="#install">Install</a> · <a href="https://benthic.isoglu.com/roadmap/">Roadmap and ideas</a> · <a href="https://benthic.isoglu.com/blog/">Blog</a> · <a href="CHANGELOG.md">Changelog</a></p>
+
+<p align="center">
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/check.png">
+  <img src="docs/check.webp" alt="Six references from a chat answer get their verdicts one by one: two verified, one with its DOI corrected, one not found, one retracted and one whose DOI belongs to a different article" width="100%">
+</picture>
+</p>
+
+The list can be an LLM answer, BibTeX, RIS, Markdown or plain DOIs. Benthic
 runs as a native macOS app, as a local web interface and as a tool for Claude
-and other AI clients (MCP).
-
-<p align="center"><img src="docs/check.png" alt="Six references from a chat answer, each with Benthic's verdict: two verified, one with its DOI corrected, one not found, one retracted and one whose DOI belongs to a different article" width="100%"></p>
-
-**[Download Benthic](https://benthic.isoglu.com/download/)** · free and open source · macOS 13 or later, Apple Silicon and Intel · also on [GitHub Releases](https://github.com/isoglu/benthic/releases/latest)
+and other AI clients (MCP). It is free and open source, for macOS 13 or later on
+Apple Silicon and Intel, and also on [GitHub Releases](https://github.com/isoglu/benthic/releases/latest).
 
 The interface is in English or German: the first launch asks, and Settings
 switches it at any time. Everything runs locally on your Mac; Benthic only
@@ -36,15 +56,31 @@ talks to the scholarly services listed below.
 
 | Verdict | In German | Meaning |
 |---|---|---|
-| Verified | Bestätigt | The source exists and matches the citation |
-| DOI corrected | DOI korrigiert | The source exists; the given DOI was wrong or missing |
-| Deviates | Weicht ab | The source exists, but year, title or authors differ |
-| Uncertain | Unsicher | A similar match; please check yourself |
-| Mismatch | Passt nicht | The DOI belongs to a different work |
-| Not found | Nicht auffindbar | No matching work found, probably invented |
-| Retracted | Zurückgezogen | The paper was retracted |
+| ✅ **Verified** | Bestätigt | The source exists and matches the citation |
+| ✏️ **DOI corrected** | DOI korrigiert | The source exists; the given DOI was wrong or missing |
+| ⚠️ **Deviates** | Weicht ab | The source exists, but year, title or authors differ |
+| ❔ **Uncertain** | Unsicher | A similar match; please check yourself |
+| 🔀 **Mismatch** | Passt nicht | The DOI belongs to a different work |
+| ❌ **Not found** | Nicht auffindbar | No matching work found, probably invented |
+| 🚫 **Retracted** | Zurückgezogen | The paper was retracted |
 
 ## Features
+
+| | |
+|---|---|
+| 🔎 **Every reference** | Does it exist, does it match the citation, is the DOI right, was it retracted? |
+| 🎓 **Whole theses** | Drop a PDF, Word or LaTeX file: bibliography, citations, quotations and style in one go. |
+| 📥 **The real papers** | Your own library first, then eight open-access sources, then your university's proxy link. |
+| 🔔 **Retraction watch** | Rechecks the sources in your projects once a day and tells you when one is retracted. |
+| 🤖 **Your AI assistant** | 26 tools for Claude, ChatGPT with Codex, Gemini, Cursor and others. |
+| 🔒 **Private** | No account, no telemetry, no server of its own. Your files stay on the Mac. |
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/verify-dark.png"><img src="docs/screenshots/verify.png" alt="Reference check report" width="100%"></picture>
+
+Everything Benthic does, in four groups:
+
+<details>
+<summary><strong>🔎 Check a reading list</strong></summary>
 
 - **Reference check (hallucination check).** Paste anything, Benthic finds the
   references and identifiers (DOI, arXiv, PMID) and checks each one: does it
@@ -54,36 +90,19 @@ talks to the scholarly services listed below.
   in the app and in the PDF report. For a reference that does not exist, Benthic
   suggests real papers closest to its title, as reading suggestions: cite only
   what you have read.
-- **Whole theses.** Drop a PDF or Word file. Benthic reads the bibliography,
-  checks every entry and compares the list with the citations in the text: works
-  cited but missing from the list, entries never cited, and citations whose year
-  differs from the list (Smith 2019 in the text, Smith 2020 in the list).
 - **Web sources and grey literature.** Websites in the list are opened: a page
   that is reachable and carries the cited title counts as confirmed, a dead link
   gets its nearest copy in the Internet Archive. Book chapters and business or
   consulting sources, which the scholarly indexes rarely list, are marked
   uncertain with a note on where to check them.
-- **Citation style.** Which style the list follows (APA 7, Harvard, Chicago,
-  IEEE, Vancouver, DIN 1505), which entries break it and which fields are
-  missing, with a correct version of each entry in the style you choose, or
-  the whole corrected list in one go: every confirmed source rebuilt from the
-  real data, with retracted and unconfirmed entries kept apart.
-- **LaTeX projects.** A `.tex` file with its `.bib` files (or the whole project
-  as a `.zip` or folder): `\cite` keys missing from the `.bib`, `.bib` entries
-  never cited, and every cited entry verified.
-- **Quote check.** Every direct quotation in a thesis is looked up word for word
-  in the downloaded full text of its source: found, wording differs (with the
-  source's wording) or not found, and whether the cited page is right, also
-  for journal page numbers.
-- **Find sources for a claim.** Type a statement and Benthic searches OpenAlex
-  for real, unretracted papers with a DOI whose abstracts come closest to it,
-  with the matching passage, open access only if you like. A statement in German
-  is translated on the Mac first.
-- **Wording without quotation marks.** Every sentence of a thesis is compared
-  with the downloaded full texts of the sources it cites: wording taken over
-  verbatim, closely or in part without quotation marks, with the source passage
-  next to it. Only the thesis's own sources are compared; this is not a
-  plagiarism check against the web.
+- **Preprint to published version.** Confirmed arXiv, bioRxiv, SSRN and other
+  preprints that have since appeared in a journal or proceedings are flagged,
+  with the published reference to copy.
+- **Questionable journals.** Journals that DOAJ removed for not adhering to best
+  practice, or that falsely claim to be in DOAJ, are flagged in the list health
+  (DOAJ lists, CC BY-SA 4.0 and CC0, loaded weekly). An optional check, off by
+  default, recognises hijacked journal websites from the Retraction Watch
+  Hijacked Journal Checker.
 - **Signs of manipulation.** In a thesis, Benthic shows invisible characters
   inside words, letters from another script that look Latin (a Cyrillic "а"
   in "plagiarism"), text hidden in a Word file (hidden, white or tiny), and
@@ -91,6 +110,43 @@ talks to the scholarly services listed below.
   ("counterfeit consciousness" for artificial intelligence; list from Cabanac,
   Labbé and Magazinov 2021). Each finding shows where it is, to check in the
   file. White text in PDFs and text inside images are not detected.
+- **Citation style.** Which style the list follows (APA 7, Harvard, Chicago,
+  IEEE, Vancouver, DIN 1505), which entries break it and which fields are
+  missing, with a correct version of each entry in the style you choose, or
+  the whole corrected list in one go: every confirmed source rebuilt from the
+  real data, with retracted and unconfirmed entries kept apart.
+- **Reference list health.** For a project or a check report: are the sources
+  real, how old are they (median age, age distribution, share from the last five
+  years), where were they published (journal or preprint, citations per article
+  from OpenAlex, the Finnish JUFO level, ranks from ranking lists you import
+  yourself, such as VHB-JOURQUAL, ABDC, AJG or an SJR export) and how many PDFs
+  you already have. Benthic ships no ranking lists; their publishers' terms apply.
+- **PDF report.** One designed report per check, saved as a PDF: a cover, an
+  overview with key figures and a source map, contents with page numbers, what
+  to do for each group of flagged sources, then every source (verdicts,
+  cross-check, quotations, published versions, style notes, key papers).
+
+</details>
+
+<details>
+<summary><strong>🎓 Check a whole thesis</strong></summary>
+
+- **Whole theses.** Drop a PDF or Word file. Benthic reads the bibliography,
+  checks every entry and compares the list with the citations in the text: works
+  cited but missing from the list, entries never cited, and citations whose year
+  differs from the list (Smith 2019 in the text, Smith 2020 in the list).
+- **LaTeX projects.** A `.tex` file with its `.bib` files (or the whole project
+  as a `.zip` or folder): `\cite` keys missing from the `.bib`, `.bib` entries
+  never cited, and every cited entry verified.
+- **Quote check.** Every direct quotation in a thesis is looked up word for word
+  in the downloaded full text of its source: found, wording differs (with the
+  source's wording) or not found, and whether the cited page is right, also
+  for journal page numbers.
+- **Wording without quotation marks.** Every sentence of a thesis is compared
+  with the downloaded full texts of the sources it cites: wording taken over
+  verbatim, closely or in part without quotation marks, with the source passage
+  next to it. Only the thesis's own sources are compared; this is not a
+  plagiarism check against the web.
 - **Find the passage.** For a confirmed source, Benthic searches the
   downloaded full text for the passages closest to the sentence that cites it,
   with page numbers. It ranks by wording; whether a passage supports the claim
@@ -99,16 +155,6 @@ talks to the scholarly services listed below.
   first (Apple Translation, macOS 15 or later). On Macs with Apple
   Intelligence (macOS 26), an on-device model adds a hint whether a passage
   supports the sentence; nothing leaves the Mac, and the judgement stays yours.
-- **Preprint to published version.** Confirmed arXiv, bioRxiv, SSRN and other
-  preprints that have since appeared in a journal or proceedings are flagged,
-  with the published reference to copy.
-- **Key papers you may be missing.** Works that your confirmed sources cite
-  again and again but that are not in your list (OpenAlex, or Crossref's open
-  reference lists).
-- **PDF report.** One designed report per check, saved as a PDF: a cover, an
-  overview with key figures and a source map, contents with page numbers, what
-  to do for each group of flagged sources, then every source (verdicts,
-  cross-check, quotations, published versions, style notes, key papers).
 - **Watch a file.** Benthic rechecks a Word, PDF or LaTeX file whenever you
   save it, if its references or citations changed, and reports new problems.
 - **Batch check for lecturers.** A folder of submissions (with subfolders,
@@ -120,32 +166,19 @@ talks to the scholarly services listed below.
   share each kind of problem, without names, and invented references that turn
   up in several submissions. The submissions stay on the Mac; only the
   references are looked up.
-- **Checks per project.** Check a project's sources again, run the retraction
-  watch for one project, switch it off per project, and see each project's runs.
-- **Usage and limits.** Every request to every service is counted; Benthic
-  keeps to their limits, waits through short pauses, skips a service whose daily
-  allowance is used up, and never reports a source as missing because a
-  database did not answer. Settings shows today's requests, what is left and a
-  log without e-mail addresses or keys. Each report row shows which sources were
-  asked and what they found.
-- **Retraction watch.** Once a day Benthic rechecks every source in your
-  projects (Crossref notices, including the Retraction Watch database, and
-  OpenAlex) and tells you about retractions, expressions of concern and
-  corrections.
-- **Zotero both ways.** Send confirmed sources to the collection open in Zotero
-  (through Zotero's local connector) and check your whole Zotero library for
-  retracted papers (read from a copy of its database; Zotero is never changed).
-- **Zotero plug-in.** Select items in Zotero 7 or 8, right-click, **Check with
-  Benthic**: each item gets a tag such as "Benthic: Verified" or "Benthic:
-  Retracted". The plug-in talks only to the Benthic app on the same Mac.
-- **Questionable journals.** Journals that DOAJ removed for not adhering to best
-  practice, or that falsely claim to be in DOAJ, are flagged in the list health
-  (DOAJ lists, CC BY-SA 4.0 and CC0, loaded weekly). An optional check, off by
-  default, recognises hijacked journal websites from the Retraction Watch
-  Hijacked Journal Checker.
-- **Send from any app.** Select references anywhere and use Services › Check
-  References with Benthic, the bookmarklet in your browser, or a
-  `benthic://check?text=…` link.
+
+</details>
+
+<details>
+<summary><strong>📥 Find and fetch papers</strong></summary>
+
+- **Find sources for a claim.** Type a statement and Benthic searches OpenAlex
+  for real, unretracted papers with a DOI whose abstracts come closest to it,
+  with the matching passage, open access only if you like. A statement in German
+  is translated on the Mac first.
+- **Key papers you may be missing.** Works that your confirmed sources cite
+  again and again but that are not in your list (OpenAlex, or Crossref's open
+  reference lists).
 - **Open-access downloads.** Library first, then arXiv, OpenAlex, Unpaywall, Europe
   PMC, Semantic Scholar, CORE, publisher APIs (Elsevier with your own key) and
   Crossref. When a source lists a paper as free but gives no working PDF link,
@@ -156,42 +189,63 @@ talks to the scholarly services listed below.
   or OpenAthens, or your library's OpenURL link resolver with `{doi}` in the
   address) and a polite request to the authors for a copy, with the publisher's
   page and their ORCID profiles.
+- **Live dive.** During a run every source sinks as deep as it needs to, from
+  the surface (your library) through the open-access sources.
 - **Learning library.** A growing DOI index with import from Zotero (read from
   a copy, Zotero may stay open), BibTeX, RIS, Markdown or text. Known DOIs are
   skipped automatically.
+- **Retraction watch.** Once a day Benthic rechecks every source in your
+  projects (Crossref notices, including the Retraction Watch database, and
+  OpenAlex) and tells you about retractions, expressions of concern and
+  corrections.
+- **Usage and limits.** Every request to every service is counted; Benthic
+  keeps to their limits, waits through short pauses, skips a service whose daily
+  allowance is used up, and never reports a source as missing because a
+  database did not answer. Settings shows today's requests, what is left and a
+  log without e-mail addresses or keys. Each report row shows which sources were
+  asked and what they found.
+
+</details>
+
+<details>
+<summary><strong>🧩 Work the way you do</strong></summary>
+
 - **Projects.** Sources per research question with verdict and PDF status,
   "fetch missing" in one click, and bibliographies as BibTeX, RIS or formatted
   (APA, Harvard, Chicago, IEEE, DIN 1505). Share a project as a file with a
   supervisor or study group (sources and verdicts, no PDFs); they open it in
   their own Benthic, without an account.
+- **Checks per project.** Check a project's sources again, run the retraction
+  watch for one project, switch it off per project, and see each project's runs.
 - **Overview.** Key figures, the funnel from "cited" to "in your library",
   where PDFs came from, verdicts and flagged sources, per project and period.
-- **Live dive.** During a run every source sinks as deep as it needs to, from
-  the surface (your library) through the open-access sources.
-- **Reference list health.** For a project or a check report: are the sources
-  real, how old are they (median age, age distribution, share from the last five
-  years), where were they published (journal or preprint, citations per article
-  from OpenAlex, the Finnish JUFO level, ranks from ranking lists you import
-  yourself, such as VHB-JOURQUAL, ABDC, AJG or an SJR export) and how many PDFs
-  you already have. Benthic ships no ranking lists; their publishers' terms apply.
+- **Zotero both ways.** Send confirmed sources to the collection open in Zotero
+  (through Zotero's local connector) and check your whole Zotero library for
+  retracted papers (read from a copy of its database; Zotero is never changed).
+- **Zotero plug-in.** Select items in Zotero 7 or 8, right-click, **Check with
+  Benthic**: each item gets a tag such as "Benthic: Verified" or "Benthic:
+  Retracted". The plug-in talks only to the Benthic app on the same Mac.
+- **Send from any app.** Select references anywhere and use Services › Check
+  References with Benthic, the bookmarklet in your browser, or a
+  `benthic://check?text=…` link.
+- **MCP server.** Twenty-six tools for AI assistants: Claude Desktop, ChatGPT with
+  Codex, Antigravity, Claude Code, Codex CLI, Gemini CLI, Grok Build, Cursor,
+  LM Studio and VS Code. Most connect in one click from the settings, or with one
+  command from the assistant itself. Runs an assistant starts appear live in the app.
 - **Grimpo, a desk companion.** A small dumbo octopus that floats above all
   windows, outside the app. It takes a screenshot of an area and reads its text
   and DOIs on the Mac, keeps links, text and the open browser tab as finds, and
   walks you through a paper in nine steps, from topic to submission, with a
   checklist per project. Its right-click menu hides it; it comes back under
   Window or in the settings.
-- **MCP server.** Twenty-six tools for AI assistants: Claude Desktop, ChatGPT with
-  Codex, Antigravity, Claude Code, Codex CLI, Gemini CLI, Grok Build, Cursor,
-  LM Studio and VS Code. Most connect in one click from the settings, or with one
-  command from the assistant itself. Runs an assistant starts appear live in the app.
 - **Native macOS app.** Swift and WKWebView, universal for Apple Silicon and
   Intel (macOS 13 or later), with the Python backend bundled: no Python needed
   on the target Mac. Command palette (`⌘K`), dark mode, notifications, export
   to CSV and XLSX, history of the last 50 runs, updates in one click.
 
-![Overview: from LLM suggestion to library](docs/screenshots/overview.png)
+</details>
 
-![Reference check report](docs/screenshots/verify.png)
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/overview-dark.png"><img src="docs/screenshots/overview.png" alt="Overview: from LLM suggestion to library" width="100%"></picture>
 
 | Whole thesis: cross-check and citation style | The passage behind a citation |
 |---|---|

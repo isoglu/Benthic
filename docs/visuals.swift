@@ -3,6 +3,8 @@
 // Colours and verdict chips follow Benthic's own design (benthic/static/tokens.css, the social cards).
 // The references are the public demo list from benthic.isoglu.com; nothing comes from anyone's own files.
 // Usage, from the repo root: swift docs/visuals.swift
+// With a folder it writes the frames of docs/check.webp there instead, 20 a second:
+//   swift docs/visuals.swift <folder> && img2webp -loop 0 -lossy -q 80 -d 50 <folder>/*.png -d 4000 <folder>/111.png -o docs/check.webp
 import AppKit
 
 func rgb(_ hex: UInt32, _ alpha: CGFloat = 1) -> NSColor {
@@ -11,7 +13,9 @@ func rgb(_ hex: UInt32, _ alpha: CGFloat = 1) -> NSColor {
 let ink = rgb(0xeaf2ff), muted = rgb(0x9aabc6), cyan = rgb(0x5cd3f2), deep = rgb(0x040a17), line = rgb(0xa0beff, 0.14)
 
 // Every image is drawn at 2x (unless asked otherwise) in sRGB with a top-left origin.
+let frames = CommandLine.arguments.dropFirst().first
 func png(_ name: String, _ w: CGFloat, _ h: CGFloat, scale: CGFloat = 2, _ draw: () -> Void) {
+    if frames != nil, !name.hasPrefix("/") { return }
     let cg = CGContext(data: nil, width: Int(w * scale), height: Int(h * scale), bitsPerComponent: 8, bytesPerRow: 0,
                        space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
     cg.scaleBy(x: scale, y: -scale)
@@ -20,7 +24,7 @@ func png(_ name: String, _ w: CGFloat, _ h: CGFloat, scale: CGFloat = 2, _ draw:
     draw()
     NSGraphicsContext.current = nil
     let rep = NSBitmapImageRep(cgImage: cg.makeImage()!)
-    try! rep.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: "docs/\(name).png"))
+    try! rep.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: name.hasPrefix("/") ? name + ".png" : "docs/\(name).png"))
 }
 
 func attributed(_ s: String, _ size: CGFloat, _ weight: NSFont.Weight, _ color: NSColor, kern: CGFloat = 0) -> NSAttributedString {
@@ -160,9 +164,17 @@ let demo: [(Verdict, String, String, Bool)] = [
     (.verified, "Vaswani, A. et al. (2017). Attention is all you need.", "10.48550/arXiv.1706.03762  ·  found by title, preprint", false),
     (.mismatch, "Smith, J. (2019). Deep learning for protein folding at scale. Science.", "The DOI belongs to a different article.", true)]
 
-png("check", 1200, 676) {
+// Drawn at a moment in seconds, because docs/check.webp shows the verdicts arriving one by one. check.png is the last moment.
+func check(_ t: CGFloat) {
+    func grow(_ from: CGFloat, _ length: CGFloat) -> CGFloat { let x = max(0, min(1, (t - from) / length)); return x * x * (3 - 2 * x) }
+    func faded(_ alpha: CGFloat, _ draw: () -> Void) {
+        guard alpha > 0 else { return }
+        let cg = NSGraphicsContext.current!.cgContext
+        cg.saveGState(); cg.setAlpha(alpha); cg.beginTransparencyLayer(auxiliaryInfo: nil); draw(); cg.endTransparencyLayer(); cg.restoreGState()
+    }
     water(NSRect(x: 0, y: 0, width: 1200, height: 676), 20)
-    headline("Six references from a chat answer. You can cite three.", 48, 40, 38, kern: -0.8)
+    headline("Six references from a chat answer.", 48, 40, 38, kern: -0.8)
+    faded(grow(5.2, 0.4)) { headline("You can cite three.", 48 + attributed("Six references from a chat answer. ", 38, .semibold, .white, kern: -0.8).size().width, 40, 38, kern: -0.8) }
     wrapped("Benthic checks each one: does it exist, does it match the citation, was it retracted? On the page, all six looked equally plausible.",
             NSRect(x: 48, y: 96, width: 1104, height: 30), 19, .regular, muted)
     let box = NSRect(x: 48, y: 144, width: 1104, height: 492)
@@ -170,16 +182,22 @@ png("check", 1200, 676) {
     text("DEMO LIST FROM BENTHIC.ISOGLU.COM", box.maxX - 24 - attributed("DEMO LIST FROM BENTHIC.ISOGLU.COM", 12, .semibold, muted, kern: 1.8).size().width,
          box.minY + 18, 12, .semibold, rgb(0x7f93b5), kern: 1.8)
     for (i, (v, ref, note, bad)) in demo.enumerated() {
-        let y = box.minY + 46 + CGFloat(i) * 72
+        let y = box.minY + 46 + CGFloat(i) * 72, start = 0.9 + CGFloat(i) * 0.7, done = grow(start + 0.45, 0.3)
         if i > 0 {
             rgb(0xa0beff, 0.12).setFill()
             NSRect(x: box.minX + 24, y: y - 1, width: box.width - 48, height: 1).fill()
         }
-        chip(v, box.minX + 24, y + 19, width: 176)
+        faded(1 - done) {
+            let r = NSRect(x: box.minX + 24, y: y + 19, width: 176, height: 34), p = NSBezierPath(roundedRect: r.insetBy(dx: 0.75, dy: 0.75), xRadius: 17, yRadius: 17)
+            rgb(0xa0beff, 0.28).setStroke(); p.lineWidth = 1.5; p.stroke()
+            if t > start, done == 0 { for k in 0..<3 { cyan.withAlphaComponent(0.35 + 0.65 * max(0, sin(t * 14 - CGFloat(k)))).setFill(); NSBezierPath(ovalIn: NSRect(x: r.minX + 74 + CGFloat(k) * 12, y: r.midY - 3, width: 6, height: 6)).fill() } }
+        }
+        faded(done) { chip(v, box.minX + 24, y + 19, width: 176) }
         text(ref, box.minX + 224, y + 10, 19, .regular, ink)
-        text(note, box.minX + 224, y + 38, 16, .regular, bad ? rgb(0xff9b92) : muted)
+        faded(done) { text(note, box.minX + 224, y + 38, 16, .regular, bad ? rgb(0xff9b92) : muted) }
     }
 }
+png("check", 1200, 676) { check(99) }
 
 // 3. How it works: the dive from your library through open access to the sea floor, and three steps.
 png("how-it-works", 1200, 540) {
@@ -254,4 +272,7 @@ png("how-it-works", 1200, 540) {
         wrapped(body, NSRect(x: card.minX + 24, y: card.minY + 116, width: card.width - 48, height: 90), 16, .regular, rgb(0xdfe8f8, 0.85))
     }
 }
-print("wrote docs/hero.png, social-preview.png, check.png, how-it-works.png")
+if let frames {
+    for i in 0..<112 { png("\(frames)/\(String(format: "%03d", i))", 1200, 676, scale: 1.4) { check(CGFloat(i) / 20) } }
+    print("wrote the frames of check.webp")
+} else { print("wrote docs/hero.png, social-preview.png, check.png, how-it-works.png") }

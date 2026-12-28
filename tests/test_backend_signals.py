@@ -64,7 +64,7 @@ class StopOnSigterm(unittest.TestCase):
         self.addCleanup(lambda: proc.poll() is None and (proc.kill(), proc.wait()))
 
         health = None
-        deadline = time.monotonic() + 30
+        deadline = time.monotonic() + 90  # der Server fragt beim Start das DNS nach 127.0.0.1; auf GitHubs Macs dauert das über 30 s
         while health is None and time.monotonic() < deadline and proc.poll() is None:
             try:
                 with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/health", timeout=1) as resp:

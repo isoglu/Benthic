@@ -9,7 +9,7 @@ Paste the list, and Benthic checks every source and downloads the real ones from
 
 <p align="center">
   <a href="https://github.com/isoglu/benthic/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/isoglu/benthic?label=release&color=0f6cd8"></a>
-  <a href="https://github.com/isoglu/benthic/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/isoglu/benthic?style=flat&logo=github&label=stars&color=0f6cd8"></a>
+  <a href="https://github.com/isoglu/benthic"><img alt="GitHub stars" src="https://img.shields.io/github/stars/isoglu/benthic?style=flat&logo=github&label=stars&color=0f6cd8"></a>
   <a href="https://github.com/isoglu/benthic/actions/workflows/tests.yml"><img alt="Tests" src="https://github.com/isoglu/benthic/actions/workflows/tests.yml/badge.svg?branch=main"></a>
   <a href="LICENSE"><img alt="License: AGPL-3.0" src="https://img.shields.io/badge/license-AGPL--3.0-0f6cd8"></a>
   <img alt="macOS 13 or later" src="https://img.shields.io/badge/macOS-13%2B-0f6cd8?logo=apple&logoColor=white">

@@ -6,6 +6,33 @@ gesetzten Stichworte der neuesten Version erscheinen in der App als
 Update-Hinweis; die Website zeigt diese Datei als Versionsgeschichte. Die
 englische Fassung steht in [CHANGELOG.md](CHANGELOG.md).
 
+## 1.2.5
+
+Benthic unterscheidet Notizen von Literaturangaben, liest mehr Angaben richtig und startet auch in langsamen Netzen.
+
+- **Notizen sind keine Literaturangaben.** Eine nummerierte Liste hinter dem
+  Literaturverzeichnis, etwa die eigene Checkliste oder die Liste „Cited by“
+  eines Verlags, galt als das Verzeichnis. Ihre Zeilen gingen als Titel an die
+  Suchdienste, und die echten Angaben wurden nicht geprüft. Benthic bleibt jetzt
+  bei der Liste unter der Überschrift („Literaturverzeichnis“, „References“ und
+  so weiter). Um beide Listen zu unterscheiden, braucht es weiterhin diese
+  Überschrift und mindestens zwei Angaben.
+- **Organisationen und Aufzählungen.** Angaben von Organisationen, etwa
+  „European Commission. (2026).“, und Angaben als Aufzählung hingen an der
+  Angabe davor und wurden nicht geprüft. Jede zählt jetzt als eigener Eintrag.
+- **Titel als Frage.** Endete ein Titel mit einem Fragezeichen, konnte Benthic
+  den Namen des Tagungsbands für den Titel halten und die richtige DOI zu der
+  des ganzen Bandes „korrigieren“.
+- **Online-Jahr und Heftjahr.** Viele Arbeiten erscheinen online in einem Jahr
+  und im Heft erst im nächsten. Benthic kannte nur eines davon und warnte beim
+  anderen. Führt Crossref beide, sind jetzt beide richtig.
+- **Kein Warten auf das Netz beim Start.** Benthic fragte bei jedem Start das
+  Netz nach einem Namen für den eigenen Mac, obwohl es die Antwort nie
+  brauchte. In einem langsamen Netz konnte das länger als 30 Sekunden dauern,
+  und Benthic gab mit „Das Backend war auf Port 8327 nicht erreichbar“ auf.
+  Benthic fragt jetzt nicht mehr. Das gilt auch, wenn ein KI-Assistent Benthic
+  startet.
+
 ## 1.2.4
 
 Jede Angabe, die eine DOI mehrfach nutzt, wird geprüft, und keine erfundene Arbeit wird zu einer echten „korrigiert“.

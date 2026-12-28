@@ -16,9 +16,11 @@ import threading
 import time
 from concurrent.futures import CancelledError, ThreadPoolExecutor, as_completed
 from pathlib import Path
+from socketserver import TCPServer
 from typing import Dict, List, Optional, Tuple
 
 from flask import Flask, Response, has_request_context, jsonify, request, send_file, send_from_directory
+from werkzeug.serving import BaseWSGIServer
 
 from . import __app_name__, __version__, activity, batch, biblio, clips, config, connect, document, export, finder, guide, history, house, i18n, integrity, journals, latex, library, oa, ocr, overlap, preprints, projects, questionable, quota, quotes, refs, related, report, routes, stats, style, support, updates, verify, watch, watchfile, zotero
 from .i18n import tr
@@ -28,6 +30,15 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname
 logger = logging.getLogger("benthic")
 
 quota.install()  # jede Anfrage an einen Dienst wird gezählt und im Rahmen gehalten (quota.py)
+
+
+def _bind(server) -> None:
+    """HTTPServer.server_bind ohne getfqdn: Bei langsamem DNS hinge der Start über 30 s, und die App gibt dann auf."""
+    TCPServer.server_bind(server)
+    server.server_name, server.server_port = server.server_address[:2]
+
+
+BaseWSGIServer.server_bind = _bind  # hier, weil App, MCP-Server und run.py den Server jeweils selbst starten
 
 app = Flask("benthic", static_folder="static", static_url_path="/static")
 # Größte Anfrage: eine Arbeit (document.MAX_BYTES) samt Formularfeldern; alles darüber lehnt Flask mit 413 ab.

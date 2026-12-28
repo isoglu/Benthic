@@ -315,6 +315,20 @@ def lookup(doi: str, email: str = "") -> Optional[Dict]:
     return None
 
 
+def _with_claimed_year(claimed: Dict, work: Optional[Dict], email: str) -> Optional[Dict]:
+    """Das Werk mit dem Jahr der Angabe, wenn Crossref es für diese DOI führt: Online-Fassung und Heft tragen oft
+    verschiedene Jahre, OpenAlex nennt nur eines."""
+    year = str(claimed.get("year") or "")
+    if not (work and year and work.get("doi")) or year == str(work.get("year") or ""):
+        return work
+    if compare(claimed, work)[2] < TITLE_OTHER:  # die DOI gehört zu einem anderen Werk
+        return work
+    m = crossref_work(str(work["doi"]), email) or {}
+    dates = [d.get(k) for d in (m, m.get("journal-issue") or {}) for k in ("issued", "published-print", "published-online")]
+    known = {str(part[0]) for d in dates if d for part in d.get("date-parts") or [] if part}
+    return {**work, "year": year} if year in known else work
+
+
 # --------------------------------------------------------------------------
 # Vergleich
 # --------------------------------------------------------------------------
@@ -980,7 +994,7 @@ def search(claimed: Dict, email: str = "") -> Tuple[Optional[Dict], int, float]:
         richer = lookup(best["doi"], email)  # Rückzugs-Flag und Open-Access-Status nachladen
         if richer:
             best = {**best, "retracted": richer["retracted"] or best["retracted"], "is_oa": richer.get("is_oa")}
-    return best, max(best_score, 0), best_sim
+    return _with_claimed_year(claimed, best, email), max(best_score, 0), best_sim
 
 
 # --------------------------------------------------------------------------
@@ -1112,7 +1126,7 @@ def verify_ref(ref: Dict, email: str = "", on_event: Optional[Callable[[Dict], N
 
     if doi:
         emit("lookup", source="openalex")
-        actual = lookup(str(doi), email)
+        actual = _with_claimed_year(claimed, lookup(str(doi), email), email)
         if actual:
             score, flags, sim = compare(claimed, actual)
             if claimed.get("title") and sim < TITLE_OTHER:

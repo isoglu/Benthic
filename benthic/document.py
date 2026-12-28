@@ -33,7 +33,9 @@ TYPES = (".pdf", ".docx", ".txt", ".md", ".markdown")
 _HEADINGS = (r"references|reference list|bibliography|works cited|literature cited|literature|sources|"
              r"literaturverzeichnis|literatur|quellenverzeichnis|quellen|bibliographie|bibliografie|"
              r"literatur- und quellenverzeichnis")
-_HEADING_RE = re.compile(r"^\s*(?:[0-9IVX]{1,4}\.?\s+)?(" + _HEADINGS + r")\s*:?\s*$", re.IGNORECASE | re.MULTILINE)
+# Auch fett ("**References:**"), mit Pandoc-Kennung ("References {#refs}") und "References and notes".
+_HEADING_RE = re.compile(r"^\s*(?:\*\*)?(?:[0-9IVX]{1,4}\.?\s+)?(?:\*\*)?(" + _HEADINGS + r")(?:\s+(?:and|&)\s+notes)?"
+                         r"[\s:*]*(?:\{[^{}\n]*\}\s*)?$", re.IGNORECASE | re.MULTILINE)
 # Danach endet das Verzeichnis: Anhang, Erklärung, Lebenslauf.
 _END_RE = re.compile(r"^\s*(?:[0-9IVX]{1,4}\.?\s+|[A-Z]\s+)?(appendix|appendices|anhang|anlagen?|"
                      r"eidesstattliche erklärung|ehrenwörtliche erklärung|selbstständigkeitserklärung|"
@@ -45,6 +47,10 @@ _NAME = r"[A-ZÄÖÜÉÈÁÀÓÒÚÍŁŚŻ][\w'’\-]+"
 # Ein Eintrag beginnt mit "Nachname, I." oder "Nachname, Vorname" (APA, Harvard, Chicago, DIN).
 _ENTRY_AUTHOR = re.compile(r"^\s*(?:" + _PARTICLES + r"\s+)*" + _NAME + r"(?:\s+" + _NAME + r")?,\s+"
                            r"(?:[A-ZÄÖÜ]\.|[A-ZÄÖÜ][a-zäöüß]+)")
+# Organisation als Autorin, das Jahr auf derselben Zeile: "European Commission. (2026).", "Statistisches Bundesamt (2021):"
+_ENTRY_ORG = re.compile(r"^[A-ZÄÖÜ][^()\d]{2,160}(?:\([^()\d]{1,40}\)\.?\s*)?\((?:1[89]\d{2}|20\d{2})[a-z]?(?:,[^()]*)?\)\s*[.:,]")
+_ENTRY_DONE = re.compile(r"(?:[.?!)*]|(?:https?://|doi:|10\.\d{4,9}/)\S*)$", re.IGNORECASE)
+_LIST_BREAK = re.compile(r"^(?:-{3,}|\*{3,}|_{3,}|\[\^[^\]\s]+\]:.*)$")  # Trennlinie oder Fußnote in Markdown
 _ENTRY_NUMBER = re.compile(r"^\s*(?:\[(\d{1,3})\]|(\d{1,3})[.)])\s+")
 _YEAR = re.compile(r"\b(1[89]\d{2}|20\d{2})[a-z]?\b")
 
@@ -309,19 +315,51 @@ def _last_entry_end(lines: List[str], k: int) -> int:
     return min(len(lines), k + 5)
 
 
+def _is_numbered_list(lines: List[str], run: List[int]) -> bool:
+    return len(run) >= 3 and sum(1 for k in run[:8] if _YEAR.search(" ".join(lines[k:k + 3]))) >= min(3, len(run))
+
+
+def _plain_entries(region: List[str]) -> Tuple[List[Dict], List[str]]:
+    """(Einträge ohne Nummern, Zeilen, die nicht dazugehören).
+
+    Eine Trennlinie oder eine Fußnote beendet den laufenden Eintrag; was folgt, zählt erst wieder ab dem nächsten.
+    """
+    entries, cur, rest = [], [], []
+    for ln in region:
+        if not ln or re.fullmatch(r"\d{1,4}", ln):  # Leerzeilen, Seitenzahlen
+            continue
+        ln = re.sub(r"^[-*+•]\s+", "", ln)  # Angaben als Aufzählung
+        joined = _join(cur)
+        complete = not cur or (_YEAR.search(joined) and not joined.endswith((",", "&", " and", " und")))
+        if complete and (_ENTRY_AUTHOR.match(ln) or (_ENTRY_ORG.match(ln) and (not cur or _ENTRY_DONE.search(joined)))):
+            entries.append(cur := [ln])
+        elif _LIST_BREAK.match(ln):
+            cur = []
+            rest.append(ln)
+        elif cur or not entries:
+            if not cur:
+                entries.append(cur)
+            cur.append(ln)
+        else:
+            rest.append(ln)
+    texts = [_join(e)[:700] for e in entries]
+    return [{"text": t, "number": None} for t in texts if len(t) >= 20 and _YEAR.search(t)], rest
+
+
 def find_bibliography(text: str) -> Tuple[str, List[Dict]]:
     """(Fließtext, Einträge des Literaturverzeichnisses).
 
     Erst eine nummerierte Folge (1, 2, 3 … oder [1], [2] …) mit Jahreszahlen, mit oder ohne
     Überschrift davor (Nature und viele Zeitschriften setzen keine). Sonst unter einer
-    Überschrift die Einträge, die mit "Nachname, Initial" beginnen. Ein PDF bricht Einträge über
-    mehrere Zeilen um; die werden wieder zusammengefügt.
+    Überschrift die Einträge, die mit "Nachname, Initial" oder einer Organisation und dem Jahr beginnen.
+    Ein PDF bricht Einträge über mehrere Zeilen um; die werden wieder zusammengefügt. Eine nummerierte Liste
+    hinter dem Verzeichnis (Checkliste, Anhang) gehört nicht dazu: Sie ginge sonst an die Suchdienste.
     """
     text = text.replace("\r\n", "\n").replace("\r", "\n")
     lines = [re.sub(r"\s+", " ", ln).strip() for ln in text.split("\n")]
     head = None
     for h in reversed(list(_HEADING_RE.finditer(text))):
-        line_no = text.count("\n", 0, h.start())
+        line_no = text.count("\n", 0, h.start(1))
         if len(_YEAR.findall("\n".join(lines[line_no + 1:line_no + 120]))) >= 2:
             head = line_no
             break
@@ -329,7 +367,11 @@ def find_bibliography(text: str) -> Tuple[str, List[Dict]]:
     region = lines[first:]
 
     run = _numbered_run(region)
-    if len(run) >= 3 and sum(1 for k in run[:8] if _YEAR.search(" ".join(region[k:k + 3]))) >= min(3, len(run)):
+    if head is not None:
+        while run and _is_numbered_list(region, earlier := _numbered_run(region[:run[0]])):
+            run = earlier  # das Verzeichnis steht gleich unter der Überschrift, eine längere Liste danach ist keins
+    numbered = _is_numbered_list(region, run)
+    if numbered and not (head is not None and len(_plain_entries(region[:run[0]])[0]) >= 2):
         entries, stop = [], 0
         for n, k in enumerate(run):
             stop = run[n + 1] if n + 1 < len(run) else _last_entry_end(region, k)
@@ -340,24 +382,15 @@ def find_bibliography(text: str) -> Tuple[str, List[Dict]]:
 
     if head is None:
         return text, []
+    if numbered:  # die fremde Liste: weder Angaben noch Fließtext
+        region[run[0]:_last_entry_end(region, run[-1])] = ["---"]
     section = "\n".join(region)
     end = _END_RE.search(section)
     tail = ""
     if end:
         region, tail = section[:end.start()].split("\n"), section[end.start():]
-    entries, cur = [], []
-    for ln in region:
-        if not ln or re.fullmatch(r"\d{1,4}", ln):  # Leerzeilen, Seitenzahlen
-            continue
-        joined = _join(cur)
-        if cur and _ENTRY_AUTHOR.match(ln) and _YEAR.search(joined) and not joined.endswith((",", "&", " and", " und")):
-            entries.append({"text": joined[:700], "number": None})
-            cur = []
-        cur.append(ln)
-    if cur:
-        entries.append({"text": _join(cur)[:700], "number": None})
-    entries = [e for e in entries if len(e["text"]) >= 20 and _YEAR.search(e["text"])]
-    return "\n".join(lines[:head]) + "\n" + tail, entries
+    entries, rest = _plain_entries(region)
+    return "\n".join(lines[:head] + rest) + "\n" + tail, entries  # Fußnoten und Anhang zitieren auch
 
 
 # --------------------------------------------------------------------------

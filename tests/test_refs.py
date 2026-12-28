@@ -187,6 +187,15 @@ These should give you a solid start."""
         self.assertEqual(r["year"], "1984")
         self.assertIn("Knuth", r["authors"])
 
+    def test_title_ending_in_a_question_mark_before_an_italic_venue(self):
+        r = refs.parse_text("Li, Y., Yue, X., Liao, Z., & Sun, H. (2024). AttributionBench: How hard is automatic attribution "
+                            "evaluation? *Findings of the Association for Computational Linguistics: ACL 2024*, 14919–14935. "
+                            "https://doi.org/10.18653/v1/2024.findings-acl.886")[0]
+        self.assertEqual(r["title"], "AttributionBench: How hard is automatic attribution evaluation?")
+        self.assertEqual(r["venue"], "Findings of the Association for Computational Linguistics: ACL 2024")
+        book = refs.parse_text("World Health Organization. (2020). *What is a code?* World Health Organization.")[0]
+        self.assertEqual(book["title"], "What is a code?")
+
     def test_initials_first_entries(self):
         """IEEE und CVPR: "Y. Bengio, P. Simard, and P. Frasconi. Titel. Zeitschrift, 1994." """
         cases = {

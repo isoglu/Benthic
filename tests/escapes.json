@@ -17,6 +17,26 @@
      "example": "Schoelkopf, B. (2001) gegen Schölkopf bei OpenAlex: partial statt verified.",
      "escaped_because": "Der Namensabgleich entfernt Akzente, setzt ö aber nicht mit oe gleich; kein Test hatte einen umschriebenen Namen.",
      "owner": "tests.test_corpus.Korpus.test_cases", "case": "umlaut-transliterated",
-     "note": "Behoben in 155b90b (refs.name_key: Müller, Mueller und Muller sind derselbe Name); dazu tests.test_metadata_depth.Feldwerte.test_authors_in_other_spellings_stay_silent."}
+     "note": "Behoben in 155b90b (refs.name_key: Müller, Mueller und Muller sind derselbe Name); dazu tests.test_metadata_depth.Feldwerte.test_authors_in_other_spellings_stay_silent."},
+    {"id": "E-004", "found": "2026-12-25", "found_by": "Prüfung eines Manuskripts in Markdown mit 1.2.4",
+     "class": "Eine nummerierte Liste hinter dem Literaturverzeichnis gilt als Verzeichnis; ihre Zeilen gehen als Titelsuche an die Dienste.",
+     "example": "Markdown mit Angaben ohne Nummern, darunter eine Checkliste 1 bis 8 mit Jahreszahlen: geprüft wurden die acht Punkte statt der zwölf Angaben. Ebenso bei PDFs die Verlagsliste „Cited by“.",
+     "escaped_because": "find_bibliography nahm die längste nummerierte Folge; kein Test hatte eine zweite Liste hinter dem Verzeichnis.",
+     "owner": "tests.test_document.Verzeichnisgrenzen.test_numbered_list_after_the_references_is_not_the_bibliography"},
+    {"id": "E-005", "found": "2026-12-25", "found_by": "Prüfung eines Manuskripts in Markdown mit 1.2.4",
+     "class": "Angaben von Organisationen hängen an der Angabe davor und werden nicht geprüft; die erste Angabe trägt die Überschrift.",
+     "example": "„European Commission. (2026). …“ nach einer Angabe mit „Nachname, Initial“: ein Eintrag statt zwei. „References European Commission. (2026) …“ bei einer Leerzeile vor der Überschrift.",
+     "escaped_because": "Einträge ohne Nummer begannen nur mit „Nachname, Initial“; die Tests hatten keine Organisation und keine Leerzeile vor der Überschrift.",
+     "owner": "tests.test_document.Verzeichnisgrenzen.test_organisations_start_their_own_entry"},
+    {"id": "E-006", "found": "2026-12-25", "found_by": "Prüfung eines Manuskripts in Markdown mit 1.2.4",
+     "class": "Endet der Titel mit einem Fragezeichen, gilt der kursive Tagungsband als Titel, und die richtige DOI wird „korrigiert“.",
+     "example": "AttributionBench (2024), 10.18653/v1/2024.findings-acl.886: Urteil corrected mit der DOI des ganzen Bandes.",
+     "escaped_because": "Das APA-Muster trennte den Titel nur an einem Punkt vom kursiven Teil; kein Test hatte einen Titel als Frage.",
+     "owner": "tests.test_refs.FreeText.test_title_ending_in_a_question_mark_before_an_italic_venue"},
+    {"id": "E-007", "found": "2026-12-25", "found_by": "Prüfung eines Manuskripts in Markdown mit 1.2.4",
+     "class": "Das Jahr des Hefts gilt als Abweichung, weil OpenAlex das Jahr der Online-Fassung führt.",
+     "example": "10.1111/rego.70156: online 2026, Heft 21(1) 2027; die Angabe 2027 bekam eine Warnung, ab zwei Jahren Abstand das Urteil partial.",
+     "escaped_because": "Verglichen wurde nur mit einem Jahr; kein Test hatte ein Werk mit zwei Erscheinungsjahren.",
+     "owner": "tests.test_doi_reuse.PrintYear.test_print_and_online_year_are_both_right"}
   ]
 }

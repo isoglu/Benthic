@@ -5,6 +5,32 @@ All notable changes to Benthic, newest first. Version numbers follow
 version become the update notice inside the app; the website shows this file as
 its version history. The German twin is [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 1.2.5
+
+Benthic tells your notes from your references, reads more references correctly, and starts on slow networks.
+
+- **Notes are not references.** A numbered list after the references, such as
+  your own checklist or a publisher's "Cited by" list, was taken for the
+  reference list. Its lines went to the search services as titles, and the real
+  references were not checked. Benthic now keeps to the list under the heading
+  ("References", "Bibliography" and so on). It still needs that heading and at
+  least two references to tell the two lists apart.
+- **Organisations and bullet points.** References by an organisation, such as
+  "European Commission. (2026).", and references written as bullet points were
+  joined to the entry before them and not checked. Each now counts as its own
+  entry.
+- **Titles that ask a question.** When a title ended in a question mark, Benthic
+  could take the name of the proceedings for the title and "correct" the right
+  DOI to that of the whole volume.
+- **Online and print year.** Many papers appear online in one year and in print
+  in the next. Benthic knew only one of the two and warned about the other. If
+  Crossref lists both, both are now right.
+- **No waiting for the network at launch.** Benthic asked the network for a
+  name for your own Mac each time it started, although it never used the
+  answer. On a slow network that could take longer than 30 seconds, and
+  Benthic gave up with "The backend did not respond". It no longer asks. This
+  also applies when an AI assistant starts Benthic.
+
 ## 1.2.4
 
 Every reference that reuses a DOI is checked, and no invented paper is "corrected" into a real one.

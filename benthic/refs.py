@@ -520,7 +520,7 @@ def _apa_title(line: str, year_match: Optional[re.Match]):
     start = year_match.end()
     lead = re.match(r"^[a-z]?\)?[.,:]?\s*", line[start:])
     start += lead.end() if lead else 0
-    seg = re.split(r"\.\s+(?=[A-Z0-9*])|\s+https?://|\s+doi:", line[start:])[0].strip()
+    seg = re.split(r"\.\s+(?=[A-Z0-9*])|(?<=[?!])\s+(?=\*)|\s+https?://|\s+doi:", line[start:])[0].strip()
     if len(seg.split()) < 2 or seg.startswith("*") or re.match(r"^\d", seg):
         return None
     return seg.rstrip(".,"), start + len(seg)

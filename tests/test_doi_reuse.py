@@ -91,7 +91,7 @@ class InventedPaperWithRealDoi(Base):
         title = "Coral reef resilience under microplastic stress: a global meta-analysis"
         for hit in (work(title, "10.1234/other-authors", ["Nakamura", "Okafor"], "2021"),
                     work(title, "10.1234/other-year", ["Miller", "Chen"], "2008")):
-            with self.subTest(doi=hit["doi"]):
+            with self.subTest(doi=hit["doi"]), mock.patch.object(verify, "crossref_work", return_value=None):
                 res = self.check(ref, {NUMPY_DOI: NUMPY}, hits=[hit])
                 self.assertEqual(res["verdict"], "mismatch")
                 self.assertEqual(res["doi"], NUMPY_DOI)
@@ -110,6 +110,32 @@ class InventedPaperWithRealDoi(Base):
         res = self.check(ref, {NUMPY_DOI: NUMPY}, hits=[CORAL_BOOK])
         self.assertEqual(res["verdict"], "mismatch")
         self.assertEqual(res["note"], "Die DOI existiert, gehört aber zu „Array programming with NumPy“.")
+
+
+class PrintYear(Base):
+    """OpenAlex führt das Jahr der Online-Fassung, die Angabe das des Hefts; Crossref kennt beide."""
+    LINE = "Miller, J., & Chen, L. ({}). Coral reef resilience under microplastic stress. Ecology, 21(1), 1-9."
+    DOI = "10.1234/coral"
+    CROSSREF = {"DOI": DOI, "issued": {"date-parts": [[2024, 4, 1]]}, "published-online": {"date-parts": [[2024, 4, 1]]},
+                "journal-issue": {"issue": "1", "published-print": {"date-parts": [[2026, 1]]}}}
+
+    def result(self, year, doi=True):
+        online = work("Coral reef resilience under microplastic stress", self.DOI, ["Miller", "Chen"], "2024")
+        ref = refs.parse(self.LINE.format(year) + (f" https://doi.org/{self.DOI}" if doi else ""))[0]
+        with mock.patch.object(verify, "crossref_work", return_value=self.CROSSREF):
+            return self.check(ref, {self.DOI: online}, hits=[online])
+
+    def test_print_and_online_year_are_both_right(self):
+        for year in ("2024", "2026"):
+            for doi in (True, False):
+                with self.subTest(year=year, doi=doi):
+                    res = self.result(year, doi)
+                    self.assertEqual((res["verdict"], res["flags"]), ("verified", []))
+                    self.assertEqual(res["field_diffs"]["year"], {"claimed": year, "found": year, "status": "ok"})
+
+    def test_a_wrong_year_is_still_reported(self):
+        self.assertEqual(self.result("2025")["field_diffs"]["year"], {"claimed": "2025", "found": "2024", "status": "warn"})
+        self.assertEqual(self.result("2019")["flags"], ["year"])
 
 
 class TitleSimilarity(unittest.TestCase):

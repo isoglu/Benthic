@@ -306,5 +306,91 @@ class WritingSignals(unittest.TestCase):
             self.assertIn("commentReference", doc_xml)
 
 
+# Verzeichnis ohne Nummern, mit Organisationen als Autorinnen, danach eine nummerierte Liste mit Jahreszahlen.
+MARKDOWN = """# Report
+
+The rules apply from 2026 (European Commission, 2026). Models err (Smith & Jones, 2019). Codes help[^1].
+
+## References
+
+European Commission. (2026). *Guidance on the regulation* (Press release, 4 May 2026).
+
+https://example.org/press/1
+
+Smith, J., & Jones, P. (2019). Invented references in language model output. *Journal of Results*, 12(3), 45-67.
+
+World Health Organization (WHO). (2020). *What is a code?* World Health Organization.
+
+https://example.org/code
+
+[^1]: The code is an international standard (World Health Organization, 2020).
+"""
+
+CHECKLIST = """
+Internal checklist (strip before submission)
+
+1. Ask Dr. Example about the 2023 data and the budget of 2024.
+2. Obtain the version of record of Smith and Jones (2019) and of Brown (2017).
+3. Reconcile the address, open since 2025.
+4. Remove this list, last changed in 2026.
+"""
+
+
+class Verzeichnisgrenzen(unittest.TestCase):
+    LABELS = ["European Commission", "Smith, J.", "World Health Organization"]
+
+    def entries(self, text):
+        return [e["text"] for e in document.find_bibliography(document.clean_markdown(text))[1]]
+
+    def check(self, text):
+        found = self.entries(text)
+        self.assertEqual(len(found), 3, found)
+        for entry, label in zip(found, self.LABELS):
+            self.assertTrue(entry.startswith(label), entry)
+        self.assertNotRegex(" ".join(found), "Dr. Example|Reconcile|version of record|Interview guide")
+
+    def test_numbered_list_after_the_references_is_not_the_bibliography(self):
+        self.check(MARKDOWN + "\n---\n" + CHECKLIST)
+        self.check(MARKDOWN + CHECKLIST)                                     # ohne Trennlinie
+        a = document.analyse(document.clean_markdown(MARKDOWN + CHECKLIST))
+        self.assertEqual((a["missing_in_list"], a["uncited"]), ([], []))     # Brown steht nur in der Checkliste
+        self.check(MARKDOWN + "\nAppendix A\n\nInterview guide\n" + CHECKLIST)
+
+    def test_other_headings_and_bullets_keep_the_notes_out_too(self):
+        self.assertIn("## References\n", MARKDOWN)
+        for heading in ("**References**", "**References:**", "## **References**", "**7. References**",
+                        "## References {#refs}", "## References and notes"):
+            with self.subTest(heading):
+                self.check(MARKDOWN.replace("## References", heading) + CHECKLIST)
+        bullets = MARKDOWN
+        for label in self.LABELS:
+            self.assertIn("\n" + label, bullets)
+            bullets = bullets.replace("\n" + label, "\n- " + label)
+        self.check(bullets)
+        self.check(bullets + CHECKLIST)
+
+    def test_longer_list_after_numbered_references(self):
+        refs_ = "Text [1].\n\nReferences\n\n" + "\n".join(
+            f"{i}. Smith, J. (201{i}). Invented references, part {i}. Journal of Results, 1{i}, 4-6." for i in (1, 2, 3))
+        found = self.entries(refs_ + "\n\n---\n" + CHECKLIST)
+        self.assertEqual([e[:16] for e in found], ["Smith, J. (2011)", "Smith, J. (2012)", "Smith, J. (2013)"])
+        self.assertNotIn("Dr. Example", " ".join(found))
+
+    def test_organisations_start_their_own_entry(self):
+        self.check(MARKDOWN)
+        a = document.analyse(document.clean_markdown(MARKDOWN))
+        self.assertEqual((a["missing_in_list"], a["uncited"]), ([], []))     # die Fußnote zitiert auch
+        # Umbruch im PDF: Eine Zeile mit Organisation und Jahr mitten im Titel beginnt keinen Eintrag.
+        wrapped = ("Text (Smith, 2019).\n\nReferences\nSmith, J. (2019). The policy of the\nEuropean Union (2019). Springer.\n"
+                   "Statistisches Bundesamt (2021): Daten zur Lage. Wiesbaden.\n")
+        self.assertEqual([e[:9] for e in self.entries(wrapped)], ["Smith, J.", "Statistis"])
+
+    def test_rule_between_two_parts_of_the_list_loses_nothing(self):
+        found = self.entries("Text.\n\n## References\n\n---\n\nSmith, J. (2019). One title here. Springer.\n\n---\n\n"
+                             "Secondary sources\n\nTaylor, R. (2015). Another title here. Springer.\n")
+        self.assertEqual([e[:9] for e in found], ["Smith, J.", "Taylor, R"])
+
+
+
 if __name__ == "__main__":
     unittest.main()

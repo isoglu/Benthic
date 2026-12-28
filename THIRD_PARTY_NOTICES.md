@@ -12,33 +12,33 @@ package is missing here.
 | Component | Version | Licence |
 |---|---|---|
 | CPython | 3.12.14 | PSF License Version 2 |
-| OpenSSL | 3.5.7 | Apache-2.0 |
+| OpenSSL | 3.5.9 | Apache-2.0 |
 | SQLite | 3.53.1 | Public domain |
 | libffi | (bundled with the runtime) | MIT |
-| Expat | 2.8.3 | MIT |
+| Expat | 2.8.5 | MIT |
 | mpdecimal | 4.0.0 | BSD-2-Clause |
 | bzip2 | 1.0.8 | bzip2 licence (BSD-style) |
-| XZ Utils (liblzma) | 5.8.3 | 0BSD |
+| XZ Utils (liblzma) | 5.8.4 | 0BSD |
 | HACL* | (part of CPython) | MIT |
 | blinker | 1.9.0 | MIT License |
-| certifi | 2026.7.22 | Mozilla Public License 2.0 (MPL 2.0) |
-| charset-normalizer | 3.5.2 | MIT |
-| click | 8.5.0 | BSD-3-Clause |
+| certifi | 2026.11.20 | Mozilla Public License 2.0 (MPL 2.0) |
+| charset-normalizer | 3.5.3 | MIT |
+| click | 8.5.1 | BSD-3-Clause |
 | et_xmlfile | 2.0.0 | MIT License |
 | Flask | 3.1.3 | BSD-3-Clause |
-| idna | 3.20 | BSD-3-Clause |
+| idna | 3.22 | BSD-3-Clause |
 | itsdangerous | 2.2.0 | BSD License |
 | Jinja2 | 3.1.6 | BSD License |
 | MarkupSafe | 3.0.2 | BSD License |
 | openpyxl | 3.1.5 | MIT License |
-| pypdf | 6.21.1 | BSD-3-Clause |
+| pypdf | 7.4.2 | BSD-3-Clause |
 | requests | 2.34.2 | Apache Software License |
-| urllib3 | 2.8.0 | MIT |
+| urllib3 | 2.8.1 | MIT |
 | Werkzeug | 3.1.9 | BSD-3-Clause |
 
 ## Python runtime
 
-The app ships CPython 3.12.14 as built by python-build-standalone (release 20260814),
+The app ships CPython 3.12.14 as built by python-build-standalone (release 20260929),
 <https://github.com/astral-sh/python-build-standalone>. Only the
 interpreter, the standard library and the libraries statically linked
 into it are included; Tcl/Tk, IDLE, pip and headers are removed. zlib,
@@ -330,7 +330,7 @@ PERFORMANCE OF THIS SOFTWARE.
 
 ## Libraries linked into the runtime
 
-### OpenSSL 3.5.7
+### OpenSSL 3.5.9
 
 Licensed under the Apache License, Version 2.0 (full text under *requests*
 below). Copyright (c) The OpenSSL Project Authors. All rights reserved.
@@ -365,7 +365,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-### Expat 2.8.3
+### Expat 2.8.5
 
 Copyright (c) 1998-2000 Thai Open Source Software Center Ltd and Clark Cooper.
 Copyright (c) Expat maintainers.
@@ -443,7 +443,7 @@ WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR
 OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
 ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-### XZ Utils (liblzma) 5.8.3
+### XZ Utils (liblzma) 5.8.4
 
 Copyright (C) The XZ Utils authors and contributors. Licensed under the BSD
 Zero Clause License:
@@ -512,7 +512,7 @@ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### certifi 2026.7.22
+### certifi 2026.11.20
 
 Licence: Mozilla Public License 2.0 (MPL 2.0). Source: <https://github.com/certifi/python-certifi>
 
@@ -544,7 +544,7 @@ one at http://mozilla.org/MPL/2.0/.
 @(#) $RCSfile: certdata.txt,v $ $Revision: 1.80 $ $Date: 2011/11/03 15:11:58 $
 ```
 
-### charset-normalizer 3.5.2
+### charset-normalizer 3.5.3
 
 Licence: MIT. Source: <https://github.com/jawah/charset_normalizer/blob/master/CHANGELOG.md>
 
@@ -574,7 +574,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### click 8.5.0
+### click 8.5.1
 
 Licence: BSD-3-Clause. Source: <https://github.com/pallets/click/>
 
@@ -993,7 +993,7 @@ NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
-### idna 3.20
+### idna 3.22
 
 Licence: BSD-3-Clause. Source: <https://github.com/kjd/idna/blob/master/HISTORY.md>
 
@@ -1176,7 +1176,7 @@ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### pypdf 6.21.1
+### pypdf 7.4.2
 
 Licence: BSD-3-Clause. Source: <https://github.com/py-pdf/pypdf/issues>
 
@@ -1404,7 +1404,7 @@ Requests
 Copyright 2019 Kenneth Reitz
 ```
 
-### urllib3 2.8.0
+### urllib3 2.8.1
 
 Licence: MIT. Source: <https://github.com/urllib3/urllib3/blob/main/CHANGES.rst>
 

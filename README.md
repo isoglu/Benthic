@@ -1,4 +1,6 @@
-<p align="center"><img src="docs/hero.png" alt="Benthic: checks every reference, before you cite it. Free and open source, macOS 13 or later." width="100%"></p>
+<p align="center">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/hero-night.svg"><img src="docs/hero.svg" alt="A yellow submarine shines its light on a real paper: verified. Further on, an anglerfish holds out a paper that looks just right: not found, probably invented." width="100%"></picture>
+</p>
 
 <p align="center"><strong>Checks reference lists from AI chats for invented, wrong and retracted sources, and fetches the real papers.</strong></p>
 
@@ -43,8 +45,6 @@ talks to the scholarly services listed below.
 
 ## How it works
 
-<p align="center"><img src="docs/how-it-works.png" alt="Each source dives only as deep as it has to: your library first, then eight open-access sources in a fixed order, and with no free copy your library's proxy link. An invented reference is never fetched. Below, three steps: paste, check, fetch." width="100%"></p>
-
 1. **Paste** a reading list or drop a whole thesis. Benthic finds every
    reference and identifier (DOI, arXiv, PMID) in it.
 2. **Check.** Each reference is looked up in Crossref, OpenAlex and other
@@ -66,14 +66,44 @@ talks to the scholarly services listed below.
 
 ## Features
 
-| | |
-|---|---|
-| 🔎 **Every reference** | Does it exist, does it match the citation, is the DOI right, was it retracted? |
-| 🎓 **Whole theses** | Drop a PDF, Word or LaTeX file: bibliography, citations, quotations and style in one go. |
-| 📥 **The real papers** | Your own library first, then eight open-access sources, then your university's proxy link. |
-| 🔔 **Retraction watch** | Rechecks the sources in your projects once a day and tells you when one is retracted. |
-| 🤖 **Your AI assistant** | 26 tools for Claude, ChatGPT with Codex, Gemini, Cursor and others. |
-| 🔒 **Private** | No account, no telemetry, no server of its own. Your files stay on the Mac. |
+<table>
+<tr>
+<td width="50%" valign="top">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/verdicts-night.svg"><img src="docs/verdicts.svg" alt="A light passes over four references: verified, DOI corrected, not found, retracted" width="100%"></picture>
+<h3>Every reference</h3>
+<p>Does it exist, does it match the citation, is the DOI right, was it retracted?</p>
+</td>
+<td width="50%" valign="top">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/thesis-night.svg"><img src="docs/thesis.svg" alt="A whale with the name thesis.pdf, and its references as small fish, each with a sign" width="100%"></picture>
+<h3>Whole theses</h3>
+<p>Drop a PDF, Word or LaTeX file: bibliography, citations, quotations and style in one go.</p>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/dive-night.svg"><img src="docs/dive.svg" alt="Four papers sink on lines, each only as deep as it has to" width="100%"></picture>
+<h3>The real papers</h3>
+<p>Your own library first, then eight open-access sources, then your university's proxy link.</p>
+</td>
+<td width="50%" valign="top">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/watch-night.svg"><img src="docs/watch.svg" alt="A sonar with green dots, one of which turns red" width="100%"></picture>
+<h3>Retraction watch</h3>
+<p>Rechecks the sources in your projects once a day and tells you when one is retracted.</p>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assistant-night.svg"><img src="docs/assistant.svg" alt="An octopus is asked to check twelve sources and answers" width="100%"></picture>
+<h3>Your AI assistant</h3>
+<p>26 tools for Claude, ChatGPT with Codex, Gemini, Cursor and others.</p>
+</td>
+<td width="50%" valign="top">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/private-night.svg"><img src="docs/private.svg" alt="A page lies in a clam like a pearl. A shark comes to look, and the clam is shut" width="100%"></picture>
+<h3>Private</h3>
+<p>No account, no telemetry, no server of its own. Your files stay on the Mac.</p>
+</td>
+</tr>
+</table>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/verify-dark.png"><img src="docs/screenshots/verify.png" alt="Reference check report" width="100%"></picture>
 
@@ -515,7 +545,8 @@ skills/, .claude-plugin/,   plugins for Claude Code, Codex, VS Code and Gemini C
 .codex-plugin/, .agents/
 macos/                  Swift shell, build, DMG, signing and design assets
 tests/                  unit tests (offline)
-docs/visuals.swift      draws the README images in docs/ (swift docs/visuals.swift)
+docs/draw.py            draws the sea in the README (python3 docs/draw.py)
+docs/visuals.swift      draws the other README images in docs/ (swift docs/visuals.swift)
 scripts/                trace check and notices generator
 ```
 
@@ -543,3 +574,7 @@ The app bundles CPython and several open-source libraries under their own
 licences, listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and shown
 in the app under **About Benthic** and **Settings → Updates → Licences and
 notices**.
+
+---
+
+<p align="center"><sub>The sea and everybody in it are drawn by <a href="docs/draw.py">350 lines of Python</a>, not by an image model.<br>It is darker down there at night: switch GitHub to dark mode.</sub></p>

@@ -1,4 +1,4 @@
-// Draws the README and release images into docs/: hero, check, how-it-works, and social-preview
+// Draws the README and release images into docs/: hero, check, and social-preview
 // (the hero at 1x, under the 1 MB GitHub accepts in Settings → Social preview).
 // Colours and verdict chips follow Benthic's own design (benthic/static/tokens.css, the social cards).
 // The references are the public demo list from benthic.isoglu.com; nothing comes from anyone's own files.
@@ -199,80 +199,7 @@ func check(_ t: CGFloat) {
 }
 png("check", 1200, 676) { check(99) }
 
-// 3. How it works: the dive from your library through open access to the sea floor, and three steps.
-png("how-it-works", 1200, 540) {
-    let top = NSRect(x: 0, y: 0, width: 1200, height: 300)
-    let zones: [CGFloat] = [84, 222]  // library | open access | no free copy
-    NSGraphicsContext.saveGraphicsState()
-    NSBezierPath(roundedRect: top, xRadius: 18, yRadius: 18).addClip()
-    NSGradient(colors: [rgb(0x1d6fb3), rgb(0x0b2e60), rgb(0x061533), deep], atLocations: [0, 0.3, 0.72, 1], colorSpace: .sRGB)!.draw(in: top, angle: 90)
-    for (i, z) in zones.enumerated() {
-        let p = NSBezierPath()
-        for k in 0...120 {
-            let x = CGFloat(k) * 10
-            let pt = NSPoint(x: x, y: z + 4 * sin(x / 90 + CGFloat(i) * 1.7) + 2 * sin(x / 37))
-            k == 0 ? p.move(to: pt) : p.line(to: pt)
-        }
-        p.lineWidth = 1.5
-        rgb(0x8fe3ff, 0.45).setStroke()
-        p.stroke()
-    }
-    NSGraphicsContext.restoreGraphicsState()
-
-    text("Your library", 28, 16, 18, .semibold, .white)
-    text("PDFs you already have are not fetched again.", 28, 44, 15.5, .regular, rgb(0xffffff, 0.8))
-    text("Open access, in this order", 28, 102, 18, .semibold, .white)
-    let sources = ["arXiv", "OpenAlex", "Unpaywall", "Europe PMC", "Semantic Scholar", "CORE", "Elsevier", "Crossref"]
-    for (i, s) in sources.enumerated() {
-        let x = 28 + CGFloat(i % 4) * 158, y = 136 + CGFloat(i / 4) * 32
-        text("\(i + 1)", x, y, 15, .semibold, cyan)
-        text(s, x + 18, y, 15, .medium, ink)
-    }
-    text("No free copy", 28, 236, 18, .semibold, .white)
-    text("Your library's proxy link, or a polite request to the authors.", 28, 264, 15.5, .regular, rgb(0xffffff, 0.72))
-
-    // Five example sources, each sinking only as deep as it has to.
-    let dives: [(CGFloat, String, Bool)] = [(24, "In your library", false), (112, "Found on arXiv", false), (160, "Found on\nUnpaywall", false),
-                                             (250, "Proxy link", false), (24, "Not found:\nnever fetched", true)]
-    for (i, (depth, label, invented)) in dives.enumerated() {
-        let x = 700 + CGFloat(i) * 106
-        if invented {
-            symbol("xmark.circle", x, depth, 20, rgb(0xff8e84))
-        } else {
-            let trail = NSBezierPath()
-            trail.move(to: NSPoint(x: x, y: 0))
-            trail.line(to: NSPoint(x: x, y: depth - 10))
-            trail.lineWidth = 1.5
-            trail.setLineDash([3, 4], count: 2, phase: 0)
-            rgb(0x8fe3ff, 0.55).setStroke()
-            trail.stroke()
-            glow(x, depth, 22, 22, rgb(0x8fe3ff, 0.6))
-            NSColor.white.setFill()
-            NSBezierPath(ovalIn: NSRect(x: x - 6, y: depth - 6, width: 12, height: 12)).fill()
-        }
-        wrapped(label, NSRect(x: x - 58, y: depth + 12, width: 116, height: 44), 14, .medium, invented ? rgb(0xff9b92) : ink, center: true)
-    }
-
-    let steps = [("Paste", "doc.on.clipboard", "An AI answer, BibTeX, RIS, Markdown, a list of DOIs, or a whole thesis as PDF, Word or LaTeX. Benthic finds every reference in it."),
-                 ("Check", "checkmark.seal", "Each one is looked up in Crossref, OpenAlex and other registries: does it exist, does it match the citation, was it retracted?"),
-                 ("Fetch", "arrow.down.doc", "Real papers come from your library first, then from open access. With no free copy, you get your library's proxy link.")]
-    for (i, (title, sym, body)) in steps.enumerated() {
-        let card = NSRect(x: CGFloat(i) * 408, y: 330, width: 384, height: 210)
-        let p = NSBezierPath(roundedRect: card, xRadius: 16, yRadius: 16)
-        rgb(0x0b1630).setFill()
-        p.fill()
-        line.setStroke()
-        p.stroke()
-        rgb(0x45d3e6).setFill()
-        NSBezierPath(ovalIn: NSRect(x: card.minX + 24, y: card.minY + 24, width: 34, height: 34)).fill()
-        let n = attributed("\(i + 1)", 18, .bold, rgb(0x04132e))
-        n.draw(at: NSPoint(x: card.minX + 41 - n.size().width / 2, y: card.minY + 30))
-        symbol(sym, card.maxX - 42, card.minY + 41, 22, rgb(0x8fe3ff, 0.8), .regular)
-        text(title, card.minX + 24, card.minY + 76, 24, .semibold, .white)
-        wrapped(body, NSRect(x: card.minX + 24, y: card.minY + 116, width: card.width - 48, height: 90), 16, .regular, rgb(0xdfe8f8, 0.85))
-    }
-}
 if let frames {
     for i in 0..<112 { png("\(frames)/\(String(format: "%03d", i))", 1200, 676, scale: 1.4) { check(CGFloat(i) / 20) } }
     print("wrote the frames of check.webp")
-} else { print("wrote docs/hero.png, social-preview.png, check.png, how-it-works.png") }
+} else { print("wrote docs/hero.png, social-preview.png, check.png") }
